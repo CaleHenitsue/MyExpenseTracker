@@ -608,37 +608,39 @@
         const expense = allExpenses.find((e) => e.__backendId === expenseId);
         if (!expense) return;
 
-        // Create inline confirmation instead of using confirm()
         const expenseElement = event.target.closest(".expense-item");
         const originalContent = expenseElement.innerHTML;
 
+        // Escape the original content to prevent rendering issues
+        const escapedOriginalContent = originalContent
+          .replace(/`/g, "&#96;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+
         expenseElement.innerHTML = `
-                <div class="p-4 bg-red-50 border border-red-200 rounded">
-                    <p class="text-red-800 mb-3">Delete "${
-                      expense.description
-                    }"?</p>
-                    <div class="flex gap-2">
-                        <button onclick="executeDelete('${expenseId}')" 
-                                class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700">
-                            Delete
-                        </button>
-                        <button onclick="cancelDelete(this, \`${originalContent.replace(
-                          /`/g,
-                          "\\`"
-                        )}\`)" 
-                                class="bg-gray-300 text-gray-700 px-3 py-1 rounded text-sm hover:bg-gray-400">
-                            Cancel
-                        </button>
-                    </div>
-                </div>
-            `;
+    <div class="p-4 bg-red-50 border border-red-200 rounded">
+      <p class="text-red-800 mb-3">Delete "${expense.description}"?</p>
+      <div class="flex gap-2">
+        <button onclick="executeDelete('${expenseId}')" 
+                class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700">
+          Delete
+        </button>
+        <button onclick="cancelDelete(this, \`${escapedOriginalContent}\`)" 
+                class="bg-gray-300 text-gray-700 px-3 py-1 rounded text-sm hover:bg-gray-400">
+          Cancel
+        </button>
+      </div>
+    </div>
+  `;
       }
 
       function cancelDelete(button, originalContent) {
         const expenseElement = button.closest(".expense-item");
-        expenseElement.innerHTML = originalContent;
+        expenseElement.innerHTML = originalContent
+          .replace(/&#96;/g, "`")
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;/g, "'");
       }
-
       async function executeDelete(expenseId) {
         const expense = allExpenses.find((e) => e.__backendId === expenseId);
         if (expense) {

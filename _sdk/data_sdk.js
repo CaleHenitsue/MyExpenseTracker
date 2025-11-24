@@ -53,9 +53,11 @@ window.dataSdk = {
   async delete(expenseToDelete) {
     try {
       let data = this.loadData();
+      console.log("Before delete:", data);
       data = data.filter(
         (expense) => expense.__backendId !== expenseToDelete.__backendId
       );
+
       localStorage.setItem("expenses", JSON.stringify(data));
       if (this.handler && this.handler.onDataChanged) {
         this.handler.onDataChanged(data);
